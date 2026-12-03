@@ -1,0 +1,302 @@
+{
+  "generated_at_utc": "2026-12-03T05:08:10Z",
+  "problem_id": "mo-375886",
+  "mathoverflow_primary_audit": {
+    "question_id": 375886,
+    "title": "Prove that the real part of this limit converges to $\\frac{1}{2}$",
+    "asked_by": "Mats Granvik",
+    "creation_date_utc": "2020-11-07",
+    "is_answered": true,
+    "accepted_answer_id": null,
+    "answer_count": 4,
+    "link": "https://mathoverflow.net/questions/375886/prove-that-the-real-part-of-this-limit-converges-to-frac12",
+    "answers_summary": [
+      {
+        "answer_id": 440776,
+        "author": "Mats Granvik",
+        "score": 0,
+        "is_accepted": false
+      },
+      {
+        "answer_id": 377346,
+        "author": "Mats Granvik",
+        "score": 1,
+        "is_accepted": false
+      },
+      {
+        "answer_id": 439430,
+        "author": "Mats Granvik",
+        "score": 0,
+        "is_accepted": false
+      },
+      {
+        "answer_id": 378512,
+        "author": "Mats Granvik",
+        "score": 1,
+        "is_accepted": false
+      }
+    ]
+  },
+  "lefttosolve_primary_audit": {
+    "upstream_statement_commit": "29f946d4efcaf4e1e9ed52160fa9005c7bcde8b3",
+    "statement_exists_on_main": true,
+    "proof_merged_on_main": false,
+    "competing_pending_prs": {},
+    "pending_as_of": "2026-12-03T04:53:45.984Z"
+  },
+  "zenodo_records": [
+    {
+      "query": "\"Riemann zeta\" \"finite difference\" \"1/3 + 14i\"",
+      "doi": "10.5281/zenodo.13738224",
+      "title": "Computation of Analog Theorems for the Riemann Zeta Function",
+      "publication_date": "2024-09-09",
+      "creators": [
+        "Annamalai, Chinnaraji"
+      ]
+    },
+    {
+      "query": "\"Riemann zeta\" \"finite difference\" \"1/3 + 14i\"",
+      "doi": "10.5281/zenodo.12627162",
+      "title": "Computation of the Riemann Zeta Function for deriving the Euler Product",
+      "publication_date": "2024-07-02",
+      "creators": [
+        "Annamalai, Chinnaraji"
+      ]
+    },
+    {
+      "query": "\"Riemann zeta\" \"finite difference\" \"1/3 + 14i\"",
+      "doi": "10.5281/zenodo.7725615",
+      "title": "Note on the Analytical Continuation of Riemann Zeta Function",
+      "publication_date": "2023-03-12",
+      "creators": [
+        "Ding, Keyang"
+      ]
+    },
+    {
+      "query": "\"Riemann zeta\" \"finite difference\" \"1/3 + 14i\"",
+      "doi": "10.5281/zenodo.13737167",
+      "title": "Computation of the Riemann Zeta Function equal to the Harmonic Series",
+      "publication_date": "2024-09-09",
+      "creators": [
+        "Annamalai, Chinnaraji"
+      ]
+    },
+    {
+      "query": "\"Riemann zeta\" \"finite difference\" \"1/3 + 14i\"",
+      "doi": "10.5281/zenodo.12800437",
+      "title": "The Euler Product is not equal to the Riemann Zeta Function",
+      "publication_date": "2024-07-20",
+      "creators": [
+        "Annamalai, Chinnaraji"
+      ]
+    },
+    {
+      "query": "\"Riemann zeta\" \"finite difference\" \"1/3 + 14i\"",
+      "doi": "10.5281/zenodo.13747355",
+      "title": "Relationship between Analog Theorems for the Dirichlet Eta Function and  the Riemann Zeta Function",
+      "publication_date": "2024-09-11",
+      "creators": [
+        "Annamalai, Chinnaraji"
+      ]
+    },
+    {
+      "query": "\"Riemann zeta\" \"finite difference\" \"1/3 + 14i\"",
+      "doi": "10.5281/zenodo.13150587",
+      "title": "The main reason for why the Euler product not equal to the Zeta function",
+      "publication_date": "2024-08-01",
+      "creators": [
+        "Annamalai, Chinnaraji"
+      ]
+    },
+    {
+      "query": "\"Riemann zeta\" \"finite difference\" \"1/3 + 14i\"",
+      "doi": "10.5281/zenodo.5041219",
+      "title": "Fractional Order Riemann Zeta Factorial Function: A Recent Study",
+      "publication_date": "2021-05-10",
+      "creators": [
+        "G. Britto Antony Xavier",
+        "T. Sathinathan",
+        "D. Arun"
+      ]
+    },
+    {
+      "query": "\"Riemann zeta\" \"finite difference\" \"1/3 + 14i\"",
+      "doi": "10.5281/zenodo.13788002",
+      "title": "Sum of Series involving Anna Iota Function and Riemann Zeta Function",
+      "publication_date": "2023-09-19",
+      "creators": [
+        "Annamalai, Chinnaraji"
+      ]
+    },
+    {
+      "query": "\"Riemann zeta\" \"finite difference\" \"1/3 + 14i\"",
+      "doi": "10.5281/zenodo.23128663",
+      "title": "Stronger local overlap certificates and distinct zeros of the Riemann zeta function",
+      "publication_date": "2026-10-03",
+      "creators": [
+        "Santibáñez-Leal, Felipe"
+      ]
+    },
+    {
+      "query": "\"Aitken\" \"Riemann zeta\" \"zero\" \"Lean\"",
+      "doi": "10.5281/zenodo.22730476",
+      "title": "Riemann Minimal Entropy Collapse - A Topological Proof by Contradiction of Non-Trivial Zeros via Spectral Rigidity in Lean 4 & Comparator",
+      "publication_date": "2026-09-13",
+      "creators": [
+        "Reed, Jonathan ƒ(n)"
+      ]
+    },
+    {
+      "query": "\"Aitken\" \"Riemann zeta\" \"zero\" \"Lean\"",
+      "doi": "10.5281/zenodo.24247904",
+      "title": "Certifying the Riemann hypothesis up to 10⁷ in Lean",
+      "publication_date": "2026-11-15",
+      "creators": [
+        "Mercuri, Salvatore",
+        "Mehta, Bhavik"
+      ]
+    },
+    {
+      "query": "\"Aitken\" \"Riemann zeta\" \"zero\" \"Lean\"",
+      "doi": "10.5281/zenodo.24505502",
+      "title": "Certifying the Riemann hypothesis up to 10⁸ in Lean",
+      "publication_date": "2026-11-24",
+      "creators": [
+        "Mercuri, Salvatore",
+        "Mehta, Bhavik"
+      ]
+    },
+    {
+      "query": "\"Aitken\" \"Riemann zeta\" \"zero\" \"Lean\"",
+      "doi": "10.5281/zenodo.24200541",
+      "title": "Liouville Energy Locates the Rightmost Zeta Zero: Lean 4 and Julia code",
+      "publication_date": "2026-11-13",
+      "creators": [
+        "Bhattacharjee, Deep",
+        "Bhattacharya, Ushashi"
+      ]
+    },
+    {
+      "query": "\"Aitken\" \"Riemann zeta\" \"zero\" \"Lean\"",
+      "doi": "10.5281/zenodo.21885371",
+      "title": "Extracting the First Zeta Zero from Blurred Primes",
+      "publication_date": "2026-08-11",
+      "creators": [
+        "Perisic, Aleksandar"
+      ]
+    },
+    {
+      "query": "\"Aitken\" \"Riemann zeta\" \"zero\" \"Lean\"",
+      "doi": "10.5281/zenodo.23128663",
+      "title": "Stronger local overlap certificates and distinct zeros of the Riemann zeta function",
+      "publication_date": "2026-10-03",
+      "creators": [
+        "Santibáñez-Leal, Felipe"
+      ]
+    },
+    {
+      "query": "\"Aitken\" \"Riemann zeta\" \"zero\" \"Lean\"",
+      "doi": "10.5281/zenodo.24639202",
+      "title": "Simple zeros, distinct zeros, and zeros of multiplicity at most three of the Riemann zeta function",
+      "publication_date": "2026-11-28",
+      "creators": [
+        "Michael, Devine"
+      ]
+    },
+    {
+      "query": "\"Aitken\" \"Riemann zeta\" \"zero\" \"Lean\"",
+      "doi": "10.5281/zenodo.24462588",
+      "title": "Proof of the Riemann and Generalized Riemann Hypotheses",
+      "publication_date": "2026-11-22",
+      "creators": [
+        "Bhattacharjee, Deep",
+        "Bhattacharya, Ushashi"
+      ]
+    },
+    {
+      "query": "\"Aitken\" \"Riemann zeta\" \"zero\" \"Lean\"",
+      "doi": "10.5281/zenodo.24349817",
+      "title": "PRH | Aux | 4.7 • Prime Number Theorem: Near-One Blur",
+      "publication_date": "2026-11-18",
+      "creators": [
+        "Perisic, Aleksandar"
+      ]
+    },
+    {
+      "query": "\"Aitken\" \"Riemann zeta\" \"zero\" \"Lean\"",
+      "doi": "10.5281/zenodo.24409972",
+      "title": "Chronos Li-Shell: A Lean 4 Formalization of Li's Criterion for the Riemann Hypothesis",
+      "publication_date": "2026-11-20",
+      "creators": [
+        "Hall, Matthew"
+      ]
+    }
+  ],
+  "arxiv_preprints": [],
+  "openalex_works": [
+    {
+      "title": "Geometry of the Riemann Zeta Function",
+      "year": 2013,
+      "doi": "https://doi.org/10.48550/arxiv.1310.6396",
+      "authors": [
+        "George H. Nickel"
+      ]
+    },
+    {
+      "title": "Some series and integrals involving the Riemann zeta function, binomial coefficients and the harmonic numbers. Volume V",
+      "year": 2007,
+      "doi": "https://doi.org/10.48550/arxiv.0710.4047",
+      "authors": [
+        "Donal F. Connon"
+      ]
+    },
+    {
+      "title": "Some series and integrals involving the Riemann zeta function, binomial coefficients and the harmonic numbers. Volume II(a)",
+      "year": 2007,
+      "doi": "https://doi.org/10.48550/arxiv.0710.4023",
+      "authors": [
+        "Donal F. Connon"
+      ]
+    },
+    {
+      "title": "Some series and integrals involving the Riemann zeta function, binomial coefficients and the harmonic numbers. Volume VI",
+      "year": 2007,
+      "doi": "https://doi.org/10.48550/arxiv.0710.4032",
+      "authors": [
+        "Donal F. Connon"
+      ]
+    },
+    {
+      "title": "Some series and integrals involving the Riemann zeta function, binomial coefficients and the harmonic numbers. Volume II(b)",
+      "year": 2007,
+      "doi": "https://doi.org/10.48550/arxiv.0710.4024",
+      "authors": [
+        "Donal F. Connon"
+      ]
+    },
+    {
+      "title": "Some series and integrals involving the Riemann zeta function, binomial coefficients and the harmonic numbers. Volume I",
+      "year": 2007,
+      "doi": "https://doi.org/10.48550/arxiv.0710.4022",
+      "authors": [
+        "Donal F. Connon"
+      ]
+    },
+    {
+      "title": "Some series and integrals involving the Riemann zeta function, binomial coefficients and the harmonic numbers. Volume III",
+      "year": 2007,
+      "doi": "https://doi.org/10.48550/arxiv.0710.4025",
+      "authors": [
+        "Donal F. Connon"
+      ]
+    },
+    {
+      "title": "Some series and integrals involving the Riemann zeta function, binomial coefficients and the harmonic numbers. Volume IV",
+      "year": 2007,
+      "doi": "https://doi.org/10.48550/arxiv.0710.4028",
+      "authors": [
+        "Donal F. Connon"
+      ]
+    }
+  ]
+}

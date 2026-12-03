@@ -1,0 +1,133 @@
+{
+  "paper_review_checks": [
+    {
+      "check": "Claim-Evidence: Proof SHA-256 (6b051700a5ee7de359d9e5517b6a2be3155f536c3e228355905f656b9b3681d7)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Statement SHA-256 (ad54f5fe06ffdc63913b714957b6495cd49c79a78882b6d0fded91796edb06f7)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Lean lines (5{,}234)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Lean bytes (291{,}806)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Theorem/lemma count (141)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: Definition count (113)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: decide occurrences (353)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: rho1 imaginary part (25 digits) (14.1347251417346937904572520)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: |zeta(rho0)| (0.00021801)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: max linear approx err (0.059368)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: min |zeta| on half-box (0.146442)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: z_5 error mantissa (4.566)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: z_10 error mantissa (8.113)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: z_20 error mantissa (4.929)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: z_30 error mantissa (3.050)",
+      "pass": true
+    },
+    {
+      "check": "Claim-Evidence: z_40 error mantissa (1.911)",
+      "pass": true
+    },
+    {
+      "check": "Lean declaration traceability (26 declarations)",
+      "pass": true,
+      "missing": []
+    },
+    {
+      "check": "LaTeX zero spaces inside \\code{} (nolinkurl safety)",
+      "pass": true,
+      "hits": []
+    },
+    {
+      "check": "LaTeX zero severe Overfull hbox (>10pt)",
+      "pass": true,
+      "hits": []
+    },
+    {
+      "check": "LaTeX zero Undefined refs/citations",
+      "pass": true,
+      "hits": []
+    }
+  ],
+  "zenodo_readiness_audit": {
+    "score": 100.0,
+    "badge": "READY",
+    "dimensions": {
+      "metadata_40pct": {
+        "score": 100.0,
+        "checks": {
+          ".zenodo.json exists": true,
+          ".zenodo.json valid schema": true,
+          "CITATION.cff exists": true,
+          "LICENSE exists": true,
+          "README.md exists": true
+        }
+      },
+      "structure_25pct": {
+        "score": 100.0,
+        "checks": {
+          "README entry point clear": true,
+          "Ordered scripts/ present": true,
+          "Separated lean/ & paper/ & reports/": true,
+          "No junk files": true,
+          ".gitignore present": true
+        }
+      },
+      "reproducibility_20pct": {
+        "score": 100.0,
+        "checks": {
+          "lean-toolchain pinned": true,
+          "lakefile.toml present": true,
+          "No hardcoded absolute paths": true,
+          "Makefile / workflow present": true
+        },
+        "abs_path_files": []
+      },
+      "content_15pct": {
+        "score": 100.0,
+        "checks": {
+          "Repo size < 100MB": true,
+          "Zero secrets/tokens detected": true
+        },
+        "secret_hits": [],
+        "total_bytes": 4486096
+      }
+    }
+  }
+}

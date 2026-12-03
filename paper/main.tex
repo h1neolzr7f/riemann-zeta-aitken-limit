@@ -1,0 +1,594 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[top=0.92in,bottom=0.92in,left=1in,right=1in]{geometry}
+\usepackage{fontspec}
+\newfontfamily\cjkfont{Noto Serif CJK SC}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,multirow}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,patterns,calc}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=teal!60!black,urlcolor=blue!70!black]{hyperref}
+\urlstyle{tt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\ReP}{\operatorname{Re}}
+\newcommand{\ImP}{\operatorname{Im}}
+\newcommand{\code}[1]{\texttt{\small\nolinkurl{#1}}}
+\newcommand{\orcidicon}[1]{\href{https://orcid.org/#1}{\,\tikz[baseline=-0.55ex]\node[circle,fill={rgb,255:red,166;green,206;blue,57},inner sep=0.7pt,text=white,font=\sffamily\bfseries\tiny]{iD};}}
+
+\title{\textbf{A Formally Verified Proof of Convergence for\\ an Aitken-Type Finite-Difference Limit of\\ the Reciprocal Riemann Zeta Function}}
+
+\author{
+  \textbf{litangking}\orcidicon{0009-0004-8721-354X}\thanks{Corresponding author: \href{mailto:dinglitangking@gmail.com}{\code{dinglitangking@gmail.com}} (GitHub: \href{https://github.com/h1neolzr7f}{\code{h1neolzr7f}}).},
+  \textbf{yv bian}\orcidicon{0009-0002-6149-1264},
+  \textbf{hanhai bei}\orcidicon{0009-0002-3372-995X},
+  \textbf{freeman}\orcidicon{0009-0004-0913-7297},\\[3pt]
+  \textbf{12gg}\orcidicon{0009-0001-2046-7703},
+  \textbf{YAN SANG}\orcidicon{0009-0001-8935-8572},
+  and \textbf{JKLORI}\orcidicon{0009-0003-8860-3972}
+  \\[6pt]
+  \small Litang Academic Club ({\cjkfont 理塘学术俱乐部})\\[2pt]
+  \small \href{https://github.com/h1neolzr7f/riemann-zeta-aitken-limit}{\code{github.com/h1neolzr7f/riemann-zeta-aitken-limit}}
+}
+
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $s_0 = \tfrac{1}{3} + 14i$. For each integer $n \ge 1$, define the alternating binomial finite differences of the reciprocal Riemann zeta function,
+\[
+  A_n = \sum_{k=1}^{n} \frac{(-1)^{k-1}\binom{n-1}{k-1}}{\zeta(k/n + s_0)}, \qquad
+  B_n = \sum_{k=1}^{n} \frac{(-1)^{k-1}\binom{n-1}{k-1}}{\zeta(k/n + s_0 + 1/n)},
+\]
+and the Aitken-type sequence $z_n = (1 - A_n/B_n)^{-1} + 1/n + s_0$. Settling MathOverflow Question~375886, we prove rigorously that $z_n$ converges as $n \to \infty$ to the first nontrivial zero $\rho_1 = \tfrac{1}{2} + i\gamma_1$ ($\gamma_1 \approx 14.13472514$) of $\zeta(s)$, and in particular that $\lim_{n\to\infty} z_n$ exists and has real part $\tfrac{1}{2}$. Our proof combines five self-contained components: (i) an explicit order-$3$ Euler--Maclaurin summation formula for $\zeta(s)$ on $\ReP(s) > 0$, $s \neq 1$; (ii) a certified local linearization around $\rho_0 = \tfrac{1}{2} + 14.135i$ on $\overline{B}(\rho_0, 2/5)$ feeding Banach's contraction mapping theorem on $\overline{B}(\rho_0, 1/5)$ and functional-equation reflection symmetry $\zeta(z)=0 \iff \zeta(1-\bar{z})=0$ to force $\ReP(\rho_1) = 1/2$; (iii) fixed-point complex interval arithmetic (scale $S = 10^8$) and an $8$-box subdivision certifying $\zeta \neq 0$ across the right half-box $[1/2, 1] \times [12.5, 15.5]$ outside $\overline{B}(\rho_0, 1/5)$, yielding uniqueness of the simple zero $\rho_1$ throughout the Cauchy disk $\overline{B}(5/6 + 14i, 3/2)$; (iv) an exact partial-fraction finite-difference identity extracting the simple pole of $1/\zeta$; and (v) a Cauchy-integral bound on the holomorphic remainder showing exponential dominance at rate $(19/20)^n$. The entire proof ($5{,}234$ lines, $141$ lemmas and theorems) is formally verified inside the Lean~4 kernel (\code{v4.33.1}, Mathlib) with zero \code{sorry}, zero \code{axiom}, and zero \code{native_decide}, and is independently audited in $80$-digit Python arithmetic confirming $|z_{40} - \rho_1| \approx 1.911 \times 10^{-53}$.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Riemann zeta function; Nontrivial zeros; Euler--Maclaurin summation; Finite differences; Complex interval arithmetic; Formal verification; Lean~4.\\
+\noindent\textbf{MSC 2020:} 11M26 (Primary); 11M06, 30E10, 65G20, 68V15 (Secondary).
+
+\section{Introduction}
+\label{sec:intro}
+
+The location and analytic isolation of the nontrivial zeros of the Riemann zeta function $\zeta(s)$ have been central to analytic number theory since Riemann's 1859 memoir~\cite{edwards1974riemann,titchmarsh1986theory}. Beginning with Gram's 1903 computation of the first fifteen zeros via Euler--Maclaurin summation~\cite{gram1903note} and culminating in large-scale verified computations up to height $3 \cdot 10^{12}$ by Odlyzko~\cite{odlyzko1987distribution} and Platt--Trudgian~\cite{platt2021riemann}, rigorous numerical isolation of low-lying zeros on the critical line $\ReP(s) = \tfrac{1}{2}$ has relied on combining explicit analytic error bounds with validated arithmetic~\cite{tucker2011validated}.
+
+In November 2020, Mats Granvik posed MathOverflow Question~375886~\cite{mo375886}, presenting a striking Aitken-type finite-difference scheme~\cite{aitken1926bernoulli} applied to $1/\zeta(s)$ along the horizontal line $\ImP(s) = 14$. Specifically, fix the base point
+\[
+  s_0 = \frac{1}{3} + 14i,
+\]
+and for each integer $n \ge 1$ define the $(n-1)$-st backward alternating binomial sums
+\begin{equation}
+\label{eq:AB}
+  A_n = \sum_{k=1}^{n} \frac{(-1)^{k-1}\binom{n-1}{k-1}}{\zeta\!\left(\frac{k}{n} + s_0\right)}, \qquad
+  B_n = \sum_{k=1}^{n} \frac{(-1)^{k-1}\binom{n-1}{k-1}}{\zeta\!\left(\frac{k}{n} + s_0 + \frac{1}{n}\right)},
+\end{equation}
+together with the rational combination
+\begin{equation}
+\label{eq:zn}
+  z_n = \left(1 - \frac{A_n}{B_n}\right)^{-1} + \frac{1}{n} + s_0.
+\end{equation}
+High-precision numerical experiments in Mathematica and PARI/GP indicated that $z_n$ converges rapidly to the first nontrivial zero $\rho_1 \approx \tfrac{1}{2} + 14.13472514i$ of $\zeta(s)$, prompting the conjecture that $\lim_{n\to\infty} z_n$ exists and satisfies $\ReP(\lim_{n\to\infty} z_n) = \tfrac{1}{2}$. Although four heuristic follow-up notes were posted by the proposer on MathOverflow~\cite{mo375886}, no accepted or rigorous proof appeared there. The conjecture was subsequently formalized in Lean~4 by Sudharsan Rajendiran as \code{OMA.S_mo_375886.main} in \code{lefttosolve2/open-math-agents}.
+
+\begin{theorem}[Main Theorem; \code{OMA.solution}]
+\label{thm:main}
+Let $s_0 = \tfrac{1}{3} + 14i$, and let $A_n, B_n, z_n$ be defined by~\eqref{eq:AB}--\eqref{eq:zn}. Then there exists $L \in \C$ such that
+\[
+  \lim_{n \to \infty} z_n = L \qquad \text{and} \qquad \ReP(L) = \frac{1}{2}.
+\]
+More precisely, $L = \rho_1$ is the unique (and simple) zero of $\zeta(s)$ in the closed disk $\overline{B}(c_0, 3/2)$ centered at $c_0 = \tfrac{5}{6} + 14i$, and it satisfies $|\rho_1 - (\tfrac{1}{2} + 14.135i)| \le \tfrac{1}{10}$.
+\end{theorem}
+
+\paragraph{Why this works and why a rigorous formal proof is nontrivial.}
+At a heuristic level, $A_n$ and $B_n$ are $(n-1)$-st finite differences of $1/\zeta$ sampled on the uniform grid $\{s_0 + k/n\}_{k=1}^n$ (and its $1/n$-translate) lying on the segment $[\tfrac{1}{3}, \tfrac{4}{3} + \tfrac{1}{n}] + 14i$. If $1/\zeta$ has a \emph{unique} simple pole $\rho_1$ inside a disk $\overline{B}(c_0, R)$ containing the interpolation segment and $R$ is strictly larger than the distance from the segment to $\rho_1$, then the finite differences of the polar part $c/(w - \rho_1)$ dominate those of the holomorphic remainder $g(w) = 1/\zeta(w) - c/(w - \rho_1)$ exponentially fast. Evaluating the exact partial-fraction identity on the polar part yields a telescoping ratio $P_n(s_0)/P_n(s_0+1/n) \to (s_0 - \rho_1 + 1)/(s_0 - \rho_1)$, from which $(1 - A_n/B_n)^{-1} + s_0 \to \rho_1$.
+
+Turning this mechanism into a completely self-contained, kernel-verified Lean~4 proof (with zero external numerical oracles and zero \code{native_decide}) requires overcoming three substantial analytic and computational bottlenecks:
+\begin{enumerate}
+  \item \textbf{Explicit analytic continuation bounds (Section~\ref{sec:em}):} Mathlib defines \code{riemannZeta} via Mellin transforms and functional equations, without prebuilt numerical evaluators on the critical strip. We prove an explicit order-$3$ Euler--Maclaurin formula (\code{euler_maclaurin_zeta}) valid for all $N \ge 2$, $\ReP(s) > 0$, $s \neq 1$, with a sharp elementary remainder bound.
+  \item \textbf{Zero existence, simplicity, and critical-line lock-in (Section~\ref{sec:contraction}):} Around $\rho_0 = \tfrac{1}{2} + 14.135i$ with approximate slope $a_0 = 0.783 + 0.125i$, we certify $|\zeta(\rho_0)| \le 1/100$ and $|\zeta(w) - a_0(w-\rho_0)| \le 3/25$ on $\overline{B}(\rho_0, 2/5)$ via $N=25$ Euler--Maclaurin and degree-$8$ Taylor arithmetic. Cauchy's derivative bound turns the Newton map $F(z) = z - \zeta(z)/a_0$ into a $4/5$-contraction on $\overline{B}(\rho_0, 1/5)$; Banach's fixed-point theorem yields a unique simple zero $\rho_1$ there, and reflection symmetry $\zeta(z)=0 \iff \zeta(1-\bar{z})=0$ immediately forces $\rho_1 = 1 - \bar{\rho}_1$, hence $\ReP(\rho_1) = 1/2$!
+  \item \textbf{Zero-free certification over the Cauchy disk (Section~\ref{sec:interval}):} To guarantee $g(w)$ is holomorphic on all of $\overline{B}(c_0, 3/2)$, we must rule out any second zero in $\overline{B}(c_0, 3/2) \setminus \overline{B}(\rho_0, 1/5)$. By the zero-free region $\ReP(s) \ge 1$ and reflection across $\ReP(s) = 1/2$, this reduces to the right half-box $[1/2, 1] \times [12.5, 15.5] \setminus \overline{B}(\rho_0, 1/5)$, which we certify inside the Lean kernel using custom fixed-point complex interval arithmetic (scale $S = 10^8$), six degree-$7$ Taylor expansions of \code{emZeta} at $N=16$, and exactly $8$ sub-box certificates discharged strictly via \texttt{\small by decide}.
+\end{enumerate}
+Sections~\ref{sec:cauchy} and~\ref{sec:verification} then present the exact pole-extraction identity, the Cauchy-integral convergence proof, the Lean~4 traceability matrix, and our independent $80$-digit Python verification.
+
+\section{Explicit Order-3 Euler--Maclaurin Formula}
+\label{sec:em}
+
+For any integer $N \ge 2$ and complex $s \in \C \setminus \{1\}$, define the order-$3$ Euler--Maclaurin approximant (\code{emZeta}):
+\begin{equation}
+\label{eq:emZeta}
+  E_N(s) = \sum_{n=1}^{N-1} n^{-s} + \frac{N^{1-s}}{s-1} + \frac{1}{2} N^{-s} + \frac{s}{12} N^{-s-1}.
+\end{equation}
+
+\begin{theorem}[Order-$3$ Euler--Maclaurin Bound; \code{euler_maclaurin_zeta}]
+\label{thm:em}
+For every integer $N \ge 2$ and every $s \in \C$ with $\ReP(s) > 0$ and $s \neq 1$,
+\begin{equation}
+\label{eq:em_bound}
+  \bigl|\zeta(s) - E_N(s)\bigr| \le \frac{|s|\,|s+1|\,|s+2|}{60} \cdot \frac{(N-1)^{-(\ReP(s)+2)}}{\ReP(s)+2}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Proof Outline]
+Consider the normalized third Bernoulli polynomial $P_3(t) = B_3(t)/6 = \tfrac{1}{6}(t^3 - \tfrac{3}{2}t^2 + \tfrac{1}{2}t)$ on $[0,1]$. Setting $u = t - \tfrac{1}{2}$ and $v = u^2 \in [0, \tfrac{1}{4}]$ yields the exact algebraic identity
+\[
+  P_3(t)^2 = \frac{1}{36}\!\left(\frac{1}{432} - \left(v - \frac{1}{12}\right)^{\!2}\!\left(\frac{1}{3} - v\right)\right) \le \frac{1}{15552} < \left(\frac{1}{60}\right)^{\!2},
+\]
+whence $|P_3(t)| \le 1/60$ uniformly on $[0,1]$ (notice $1/(12\sqrt{3}) \approx 0.04811 / 3 \approx 0.01604 < 1/60 \approx 0.01667$).
+
+For each integer $n \ge N$ and $z \in \C$ with $\ReP(z) > 0$, $z \neq 1$, define the single-step remainder
+\[
+  R_n(z) = n^{-z} + \frac{1}{2}\bigl((n+1)^{-z} - n^{-z}\bigr) + \frac{z}{12}\bigl((n+1)^{-z-1} - n^{-z-1}\bigr) - \frac{n^{1-z} - (n+1)^{1-z}}{z - 1}.
+\]
+Applying the Fundamental Theorem of Calculus three times (equivalently, a single FTC on an explicit antiderivative constructed from $P_3(t)$ and $(n+t)^{-z-k}$) yields the integral representation
+\[
+  R_n(z) = -z(z+1)(z+2) \int_0^1 P_3(t)\,(n + t)^{-z-3}\,dt.
+\]
+Using $|P_3(t)| \le 1/60$ and $|(n+t)^{-z-3}| = (n+t)^{-(\ReP(z)+3)}$, summing over $n \ge N$ produces a series bounded termwise by
+\[
+  |R_n(z)| \le \frac{|z|\,|z+1|\,|z+2|}{60} \int_0^1 (n+t)^{-(\ReP(z)+3)}\,dt \le \frac{|z|\,|z+1|\,|z+2|}{60} \int_{n-1}^{n} x^{-(\ReP(z)+3)}\,dx.
+\]
+Thus $F_N(z) = E_N(z) + \sum_{n=N}^\infty R_n(z)$ converges locally uniformly on $\{z \in \C : \ReP(z) > 0,\; z \neq 1\}$ and defines a holomorphic function there. On the half-plane $\ReP(z) > 1$, the telescoping terms in $\sum_{n=N}^M R_n(z)$ cancel as $M \to \infty$, giving $F_N(z) = \sum_{n=1}^\infty n^{-z} = \zeta(z)$. By the identity theorem for analytic functions on the connected domain $\{\ReP(z) > 0\} \setminus \{1\}$, we have $\zeta(z) = F_N(z)$ throughout $\{\ReP(z) > 0\} \setminus \{1\}$, and summing the integral bound from $N-1$ to $\infty$ yields
+\[
+  |\zeta(s) - E_N(s)| \le \frac{|s|\,|s+1|\,|s+2|}{60} \int_{N-1}^{\infty} x^{-(\ReP(s)+3)}\,dx = \frac{|s|\,|s+1|\,|s+2|}{60} \cdot \frac{(N-1)^{-(\ReP(s)+2)}}{\ReP(s)+2}. \qedhere
+\]
+\end{proof}
+
+Two specializations of Theorem~\ref{thm:em} drive the quantitative stages of our proof:
+\begin{itemize}
+  \item At $N = 25$ on $\overline{B}(\rho_0, 2/5)$ (where $\ReP(w) \ge 0.1$ and $|w| \le 14.57$), \code{h2_em_disk} gives $|\zeta(w) - E_{25}(w)| \le 0.044$, while at the center $\rho_0$ itself ($\ReP(\rho_0) = 1/2$), \code{h2_part1} gives $|\zeta(\rho_0) - E_{25}(\rho_0)| \le 0.0070$.
+  \item At $N = 16$ on the right half-box $[1/2, 1] \times [12.5, 15.5]$ (where $\ReP(z) \ge 1/2$ and $|z| \le 15.6$), \code{euler_maclaurin_16_bound} gives $|\zeta(z) - E_{16}(z)| \le 0.030$.
+\end{itemize}
+
+\section{Local Linearization, Banach Contraction, and Critical-Line Symmetry}
+\label{sec:contraction}
+
+Fix the approximate zero and approximate derivative
+\[
+  \rho_0 = \frac{1}{2} + \frac{14135}{1000}\,i = 0.5 + 14.135i, \qquad
+  a_0 = \frac{783}{1000} + \frac{125}{1000}\,i = 0.783 + 0.125i.
+\]
+Note that $|a_0| = \sqrt{0.783^2 + 0.125^2} \approx 0.79291 \ge \frac{79}{100}$ (\code{norm_a0_ge}).
+
+\subsection{Certified Linear Approximation on $\overline{B}(\rho_0, 2/5)$}
+
+To apply Banach's contraction theorem without computing derivatives of $\zeta$ directly via interval arithmetic, we bound the holomorphic defect $h(w) = \zeta(w) - a_0(w - \rho_0)$ on the larger disk $\overline{B}(\rho_0, 2/5)$ and then pass to $h'(z)$ on the inner disk $\overline{B}(\rho_0, 1/5)$ via Cauchy's estimate.
+
+\begin{proposition}[Disk Linearization; \code{zeta_linear_approx_on_disk}]
+\label{prop:lin}
+The Riemann zeta function satisfies:
+\begin{enumerate}
+  \item $|\zeta(\rho_0)| \le \dfrac{1}{100}$ \textup{(\code{h2_part1})};
+  \item $|\zeta(w) - a_0(w - \rho_0)| \le \dfrac{3}{25} = 0.12$ for all $w \in \overline{B}(\rho_0, 2/5)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Certified Decomposition]
+Writing $u = w - \rho_0$ with $|u| \le 2/5$ and $d = \rho_0 - 1$, each Dirichlet term expands as $n^{-w} = n^{-\rho_0}\exp(-(\log n)\,u)$. Inside the Lean kernel, we first certify rational approximations to $\log p$ for the $9$ primes $p \in \{2,3,5,7,11,13,17,19,23\}$ (\code{h2_log_primes}) by chaining exact rational ratios $4/3, 3/2, 5/4, 7/6, 11/10, 13/12, 17/16, 19/18, 23/22$ through a degree-$8$ truncated logarithm series (\code{h2_abs_log_sub_le_int}), and similarly certify rational approximations to $p^{-1/2}$ and $e^{-14.135 i \log p}$ (\code{h2_B_primes}). Multiplicative propagation yields certified integer-scaled tables $B_n \in 10^{-6}\Z[i]$ and $L_n \in 10^{-5}\Z$ for all $1 \le n \le 25$ satisfying
+\[
+  |n^{-\rho_0} - B_n| \le 3 \times 10^{-5} \quad (\text{\code{h2_B_all}}), \qquad
+  |\log n - L_n| \le 6 \times 10^{-6} \quad (\text{\code{h2_L_all}}).
+\]
+Replacing $\exp(-L_n u)$ by its degree-$8$ Taylor polynomial $T_8(-L_n u) = \sum_{k=0}^8 (-L_n u)^k/k!$ and $(d + u)^{-1}$ by $G_3(u) = d^{-1} - d^{-2} u + d^{-3} u^2$ transforms $E_{25}(w) - a_0 u$ into a polynomial $P_{\mathrm{raw}}(w) = P_{\mathrm{poly}}(u) + P_{\mathrm{cross}}(u)$, where $P_{\mathrm{poly}}(u) = \sum_{k=0}^8 C_k u^k$ collects degrees $0 \le k \le 8$ and $P_{\mathrm{cross}}(u)$ collects the three cross terms of degrees $9$ and $10$.
+
+All nine coefficient bounds $|C_k| \le M_k / 10^4$ ($M_0=4$, $M_1=9$, $M_2=3284$, $M_3=952$, $M_4=217$, $M_5=38$, $M_6=2$, $M_7=6$, $M_8=5$) are discharged by exact integer arithmetic via \texttt{\small by decide} (\code{h2_Cterm_bounds}). At $w = \rho_0$ ($u=0$), summing $|\zeta(\rho_0) - E_{25}(\rho_0)| \le 0.0070$, $|E_{25}(\rho_0) - C_0| \le 0.00081$, and $|C_0| \le 0.0004$ gives $|\zeta(\rho_0)| \le 0.00821 \le 0.01$. On all of $\overline{B}(\rho_0, 2/5)$, the triangle inequality sums four certified terms:
+\[
+  \underbrace{|\zeta(w) - E_{25}(w)|}_{\le\, 0.044}
+  + \underbrace{|(E_{25}(w) - a_0 u) - P_{\mathrm{raw}}(w)|}_{\le\, 0.00590}
+  + \underbrace{\sum_{k=0}^8 |C_k|\,(2/5)^k}_{\le\, 0.060}
+  + \underbrace{|P_{\mathrm{cross}}(u)|}_{\le\, 0.00010}
+  \;\le\; 0.110 < \frac{3}{25}. \qedhere
+\]
+\end{proof}
+
+\subsection{Reflection Symmetry and Banach Fixed-Point Lock-In}
+
+\begin{lemma}[Reflection Symmetry of Zeros; \code{zeta_zero_symm}]
+\label{lem:symm}
+For every $z \in \C$ with $\ImP(z) \neq 0$, we have $\zeta(z) = 0 \iff \zeta(1 - \bar{z}) = 0$.
+\end{lemma}
+
+\begin{proof}
+Since $\ImP(z) \neq 0$, neither $z$ nor $1 - z$ lies on the real axis, so $z \neq 0$, $1 - z \neq 0$, and the Gamma factor $\Gamma_{\R}(s) = \pi^{-s/2}\Gamma(s/2)$ is nonvanishing at both $z$ and $1 - z$ (\code{gammaR_ne_zero_of_im_ne_zero}). Using Schwarz conjugation $\zeta(1 - \bar{z}) = \zeta(\overline{1-z}) = \overline{\zeta(1-z)}$ (\code{riemannZeta_conj}) together with the functional equation for the completed zeta function $\Lambda(1-z) = \Lambda(z)$ (\code{completedRiemannZeta_one_sub}) and $\zeta(s) = \Lambda(s)/\Gamma_{\R}(s)$, we obtain $\zeta(z) = 0 \iff \Lambda(z) = 0 \iff \Lambda(1-z) = 0 \iff \zeta(1-\bar{z}) = 0$.
+\end{proof}
+
+\begin{theorem}[Unique Simple Zero in $\overline{B}(\rho_0, 1/5)$]
+\label{thm:ball_zero}
+In \code{exists_unique_simple_zero_in_ball}, there exists a unique zero $\rho_1 \in \overline{B}(\rho_0, 1/5)$ of $\zeta(s)$. Moreover, $\rho_1$ is simple ($\zeta'(\rho_1) \neq 0$), satisfies $|\rho_1 - \rho_0| \le \tfrac{1}{10}$, and lies strictly on the critical line: $\ReP(\rho_1) = \tfrac{1}{2}$.
+\end{theorem}
+
+\begin{proof}
+Let $h(w) = \zeta(w) - a_0(w - \rho_0)$, which is holomorphic on $\overline{B}(\rho_0, 2/5)$ (since $\ImP(w) \ge 13.735 > 0$ prevents $w = 1$). For every $z \in \overline{B}(\rho_0, 1/5)$, the disk $\overline{B}(z, 1/5)$ lies inside $\overline{B}(\rho_0, 2/5)$, where $|h| \le 3/25$ by Proposition~\ref{prop:lin}. Cauchy's derivative bound on $\partial B(z, 1/5)$ therefore yields
+\[
+  |h'(z)| \le \frac{3/25}{1/5} = \frac{3}{5} \qquad \forall\, z \in \overline{B}(\rho_0, 1/5).
+\]
+Define the damped Newton map $F(z) = z - \zeta(z)/a_0$. Then $F'(z) = 1 - \zeta'(z)/a_0 = -h'(z)/a_0$, so on the convex closed ball $\overline{B}(\rho_0, 1/5)$ we have
+\[
+  |F'(z)| = \frac{|h'(z)|}{|a_0|} \le \frac{3/5}{79/100} = \frac{60}{79} < \frac{4}{5}.
+\]
+By the mean-value inequality for convex sets, $F$ is $K$-Lipschitz on $\overline{B}(\rho_0, 1/5)$ with $K = 4/5$. Furthermore, $|F(\rho_0) - \rho_0| = |\zeta(\rho_0)|/|a_0| \le (1/100)/(79/100) = 1/79$, so for any $x \in \overline{B}(\rho_0, 1/5)$,
+\[
+  |F(x) - \rho_0| \le |F(x) - F(\rho_0)| + |F(\rho_0) - \rho_0| \le \frac{4}{5}\cdot\frac{1}{5} + \frac{1}{79} = \frac{341}{1975} < \frac{1}{5}.
+\]
+Hence $F$ maps the complete metric space $\overline{B}(\rho_0, 1/5)$ into itself as a $4/5$-contraction. By Banach's fixed-point theorem, $F$ has a unique fixed point $\rho_1 \in \overline{B}(\rho_0, 1/5)$, which is equivalently the unique zero of $\zeta$ in $\overline{B}(\rho_0, 1/5)$.
+\begin{itemize}
+  \item \emph{Simplicity:} If $\zeta'(\rho_1) = 0$, then $|h'(\rho_1)| = |-a_0| \ge 79/100 > 3/5$, a contradiction.
+  \item \emph{Tight localization:} $|\rho_1 - \rho_0| = |F(\rho_1) - \rho_0| \le \tfrac{4}{5}|\rho_1 - \rho_0| + \tfrac{1}{79}$, so $|\rho_1 - \rho_0| \le \tfrac{5}{79} < \tfrac{1}{10}$.
+  \item \emph{Critical-line lock-in:} Set $\rho_1' = 1 - \bar{\rho}_1$. Since $\ImP(\rho_1) \ge 14.035 > 0$, Lemma~\ref{lem:symm} implies $\zeta(\rho_1') = 0$. Moreover, because $\ReP(\rho_0) = 1/2$, we have $\rho_1' - \rho_0 = -\overline{\rho_1 - \rho_0}$, so $|\rho_1' - \rho_0| = |\rho_1 - \rho_0| \le 1/5$. By uniqueness of the zero in $\overline{B}(\rho_0, 1/5)$, we must have $\rho_1' = \rho_1$, hence $1 - \ReP(\rho_1) = \ReP(\rho_1)$, i.e., $\ReP(\rho_1) = 1/2$. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Complex Interval Arithmetic and Zero-Free Certification on $\overline{B}(c_0, 3/2)$}
+\label{sec:interval}
+
+Set $c_0 = \tfrac{5}{6} + 14i$. To establish that $g(w) = 1/\zeta(w) - (\zeta'(\rho_1)(w - \rho_1))^{-1}$ is holomorphic on the entire Cauchy disk $\overline{B}(c_0, 3/2)$, we must verify that $\zeta(z) \neq 0$ for every $z \in \overline{B}(c_0, 3/2) \setminus \{\rho_1\}$. Observe that every $z \in \overline{B}(c_0, 3/2)$ satisfies $\ImP(z) \in [12.5, 15.5]$, and:
+\begin{itemize}
+  \item If $\ReP(z) \ge 1$, then $\zeta(z) \neq 0$ by the classical Hadamard--de la Vall\'{e}e Poussin zero-free region (already in Mathlib as \code{riemannZeta_ne_zero_of_one_le_re}).
+  \item If $\ReP(z) \le 0$, then $w = 1 - \bar{z}$ satisfies $\ReP(w) \ge 1$ and $\ImP(w) = \ImP(z) \neq 0$, so $\zeta(z) \neq 0$ by Lemma~\ref{lem:symm}.
+  \item If $0 < \ReP(z) < 1/2$, then $w = 1 - \bar{z}$ lies in the right half-box $(1/2, 1) \times [12.5, 15.5]$; since $\ReP(\rho_1) = 1/2 < \ReP(w)$, we have $w \neq \rho_1$, so nonvanishing on the right half-box outside $\overline{B}(\rho_0, 1/5)$ (together with Theorem~\ref{thm:ball_zero}) rules out $\zeta(w) = 0$, hence $\zeta(z) \neq 0$.
+\end{itemize}
+It therefore suffices to certify $\zeta(z) \neq 0$ on the compact right half-box
+\[
+  \mathcal{R} = \left[\frac{1}{2}, 1\right] \times \left[\frac{25}{2}, \frac{31}{2}\right] = [0.5, 1] \times [12.5, 15.5]
+\]
+outside $\overline{B}(\rho_0, 1/5)$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.65, >=Stealth]
+  % Coordinate transform: map Re(s) in [-0.9, 2.5] to x = 2.0*(Re - 0.5)
+  % Map Im(s) in [12.2, 15.8] to y = Im - 14.0
+  % Wait: let's keep isotropic 1:1 scale! x = Re, y = Im - 14.0, scaled by 1.55!
+  % Wait: x in [-0.8, 2.5] (width 3.3 -> 5.4cm), y in [-1.7, 1.7] (height 3.4 -> 5.6cm)
+  % Let's use scale=1.55 directly in true complex coordinates (Re, Im - 14)!
+
+  % Light critical strip background 0 <= Re <= 1
+  \fill[blue!4] (0, -1.72) rectangle (1, 1.72);
+  % Zero-free regions Re <= 0 and Re >= 1
+  \fill[gray!8] (-0.85, -1.72) rectangle (0, 1.72);
+  \fill[gray!8] (1, -1.72) rectangle (2.55, 1.72);
+
+  % Right half-box [0.5, 1] x [-1.5, 1.5] with 6 bands
+  % Bands j=0,1,2,4,5 shaded teal!12
+  \fill[teal!14] (0.5, -1.5) rectangle (1.0, 0.0);
+  \fill[teal!14] (0.5, 0.5) rectangle (1.0, 1.5);
+  % Band j=3 quarters TL, BR, TR shaded orange!18
+  \fill[orange!18] (0.5, 0.25) rectangle (0.75, 0.5);
+  \fill[orange!18] (0.75, 0.0) rectangle (1.0, 0.5);
+  % Band j=3 quarter BL shaded violet!16 (covered by B(rho0, 2/5))
+  \fill[violet!16] (0.5, 0.0) rectangle (0.75, 0.25);
+
+  % Draw grid lines for the 6 bands on [0.5, 1] x [-1.5, 1.5]
+  \draw[teal!60!black, thick] (0.5, -1.5) rectangle (1.0, 1.5);
+  \foreach \yy in {-1.0, -0.5, 0.0, 0.5, 1.0} {
+    \draw[teal!60!black, thin] (0.5, \yy) -- (1.0, \yy);
+  }
+  % Quarter lines inside band j=3 ([0.5, 1] x [0, 0.5])
+  \draw[orange!70!black, thin, densely dashed] (0.75, 0.0) -- (0.75, 0.5);
+  \draw[orange!70!black, thin, densely dashed] (0.5, 0.25) -- (1.0, 0.25);
+
+  % Band labels j=0..5
+  \node[font=\scriptsize, teal!60!black] at (0.75, -1.25) {$j=0$};
+  \node[font=\scriptsize, teal!60!black] at (0.75, -0.75) {$j=1$};
+  \node[font=\scriptsize, teal!60!black] at (0.75, -0.25) {$j=2$};
+  \node[font=\scriptsize, teal!60!black] at (0.75, 0.75) {$j=4$};
+  \node[font=\scriptsize, teal!60!black] at (0.75, 1.25) {$j=5$};
+  \node[font=\tiny, orange!70!black] at (0.875, 0.125) {\sf BR};
+  \node[font=\tiny, orange!70!black] at (0.875, 0.375) {\sf TR};
+  \node[font=\tiny, orange!70!black] at (0.625, 0.375) {\sf TL};
+
+  % Vertical reference lines Re = 0, 1/2, 1
+  \draw[gray!70, dashed] (0, -1.72) -- (0, 1.72);
+  \draw[blue!70!black, thick, densely dotted] (0.5, -1.72) -- (0.5, 1.72);
+  \draw[gray!70, dashed] (1, -1.72) -- (1, 1.72);
+
+  % Linearization disk B(rho0, 2/5) and contraction disk B(rho0, 1/5)
+  \draw[violet!75!black, thick, dashed] (0.5, 0.135) circle (0.4);
+  \fill[red!10, opacity=0.75] (0.5, 0.135) circle (0.2);
+  \draw[red!75!black, thick] (0.5, 0.135) circle (0.2);
+
+  % Cauchy disk C(c0, 3/2) centered at (5/6, 0) = (0.8333, 0)
+  \draw[blue!80!black, very thick] (0.8333, 0) circle (1.5);
+
+  % Interpolation segment [1/3, 4/3] + 14i
+  \draw[black, ultra thick] (0.3333, 0) -- (1.3333, 0);
+  \fill[black] (0.3333, 0) circle (0.028);
+  \fill[black] (1.3333, 0) circle (0.028);
+  \fill[blue!80!black] (0.8333, 0) circle (0.03);
+
+  % First zero rho1 = (0.5, 0.1347)
+  \fill[red!80!black] (0.5, 0.1347) circle (0.036);
+
+  % Axes ticks & labels
+  \node[below, font=\scriptsize] at (0, -1.75) {$0$};
+  \node[below, font=\scriptsize, blue!70!black] at (0.5, -1.75) {$\frac{1}{2}$};
+  \node[below, font=\scriptsize] at (1, -1.75) {$1$};
+  \node[below, font=\scriptsize, gray!70!black] at (2.15, -1.75) {$\ReP(s)$};
+  \node[left, font=\scriptsize, gray!70!black] at (-0.90, 1.5) {$\ImP=15.5$};
+  \node[left, font=\scriptsize, gray!70!black] at (-0.90, 0) {$\ImP=14.0$};
+  \node[left, font=\scriptsize, gray!70!black] at (-0.90, -1.5) {$\ImP=12.5$};
+  \draw[gray!50, very thin] (-0.86, 1.5) -- (-0.78, 1.5);
+  \draw[gray!50, very thin] (-0.86, 0) -- (-0.78, 0);
+  \draw[gray!50, very thin] (-0.86, -1.5) -- (-0.78, -1.5);
+
+  % Callout annotations
+  \node[right, font=\footnotesize, blue!80!black, align=left] at (2.42, 0.95) {Cauchy contour\\$C(c_0, \tfrac{3}{2})$};
+  \draw[->, blue!80!black, thin] (2.40, 0.92) -- (2.06, 0.85);
+
+  \node[right, font=\footnotesize, align=left] at (2.42, 0.02) {Nodes on $[\frac{1}{3},\frac{4}{3}]+14i$\\centered at $c_0=\frac{5}{6}+14i$};
+  \draw[->, black, thin] (2.40, 0.00) -- (1.37, 0.00);
+
+  \node[left, font=\footnotesize, red!75!black, align=right] at (-0.92, 0.72) {Zero $\rho_1 \in \overline{B}(\rho_0,\tfrac{1}{5})$\\(Banach contraction)};
+  \draw[->, red!75!black, thin] (-0.90, 0.69) -- (0.38, 0.21);
+
+  \node[left, font=\footnotesize, violet!75!black, align=right] at (-0.92, -0.52) {Linearization disk\\$\overline{B}(\rho_0, \tfrac{2}{5})$ (covers BL)};
+  \draw[->, violet!75!black, thin] (-0.90, -0.49) -- (0.14, -0.04);
+
+  \node[right, font=\footnotesize, gray!60!black, align=left] at (1.12, -1.52) {$\ReP(s)\ge 1$: zero-free};
+  \node[left, font=\footnotesize, gray!60!black, align=right] at (-0.92, -1.08) {Reflection\\$z \mapsto 1-\bar{z}$};
+  \draw[->, gray!60!black, thin] (-0.90, -1.05) -- (-0.18, -1.05);
+\end{tikzpicture}
+\caption{Isotropic complex-plane geometry of the Lean~4 proof around $c_0 = \tfrac{5}{6} + 14i$. The Cauchy disk $\overline{B}(c_0, 3/2)$ encloses the interpolation segment $[\tfrac{1}{3}, \tfrac{4}{3}] + 14i$ and the first zero $\rho_1 \approx \tfrac{1}{2} + 14.1347i$. Outside $\ReP \ge 1$ and its reflection $\ReP \le 0$, symmetry across $\ReP = \tfrac{1}{2}$ reduces zero-freeness to the right half-box $[1/2, 1] \times [12.5, 15.5]$: five bands ($j \in \{0,1,2,4,5\}$) and three recentered quarters (\textsf{TL}, \textsf{BR}, \textsf{TR}) of band $j=3$ are certified via $8$ \texttt{\small by decide} interval checks, while the bottom-left quarter (\textsf{BL}) lies inside the linearization disk $\overline{B}(\rho_0, 2/5)$ whose annulus $1/5 < |z-\rho_0| \le 2/5$ is already zero-free.}
+\label{fig:geometry}
+\end{figure}
+
+\subsection{Outward-Rounded Fixed-Point Interval Arithmetic}
+
+In the section \code{HalfBoxCert}, we build a self-contained outward-rounded real and complex interval library at integer scale $S = 10^8$:
+\begin{itemize}
+  \item A real interval \code{RInt} is a pair $\langle \mathrm{lo}, \mathrm{hi} \rangle \in \Z^2$ representing $[\mathrm{lo}/S,\, \mathrm{hi}/S]$; a complex interval \code{CInt} is a pair of \code{RInt} values representing a rectangle in $\C$.
+  \item Soundness lemmas prove inclusion preservation for addition, subtraction, multiplication (using floor division \code{fdiv} and ceiling division \code{cdiv} by $S$), positive integer division, powers, rotations by $i^k$, complex exponentials $e^{i\theta}$ (\code{cExpISmall}, \code{cExpIShift}), and integer-square-root lower/upper modulus bounds \code{cNormLo}/\code{cNormHi} (\code{cNormLo_le_norm}, \code{norm_le_cNormHi}).
+  \item For the six primes $p \in \{2, 3, 5, 7, 11, 13\}$, we certify tight \code{RInt}/\code{CInt} enclosures for $\log p$, $p^{-3/4}$, $p^{-(51/4)i}$, and $p^{-(1/2)i}$, then generate certified intervals for $\log n$ and $n^{-c_j}$ across all $1 \le n \le 16$ by prime factorization (\code{logI_mem}, \code{nPowI_mem}).
+\end{itemize}
+
+\subsection{Degree-7 Taylor Expansions and 8-Box Subdivision}
+
+Partition $\mathcal{R} = [1/2, 1] \times [12.5, 15.5]$ into $6$ horizontal bands of height $1/2$ centered at
+\[
+  c_j = \frac{3}{4} + \frac{51 + 2j}{4}\,i \qquad (j \in \{0, 1, 2, 3, 4, 5\}).
+\]
+Every point $z$ in band $j$ satisfies $|z - c_j| \le \sqrt{(1/4)^2 + (1/4)^2} = \sqrt{2}/4 \approx 0.35355 \le 0.354$. Expanding the $N = 16$ order-$3$ Euler--Maclaurin sum $E_{16}(c_j + h)$ to degree $7$ in $h = z - c_j$ yields exact Taylor coefficients \code{exactCoeff} $j$ $k$ ($0 \le k \le 7$) satisfying (\code{emZeta16_approx_exactPoly7})
+\[
+  \left|E_{16}(c_j + h) - \sum_{k=0}^{7} \gamma_{j,k} h^k\right| \le \frac{2}{1000} \qquad (|h| \le 0.354).
+\]
+Combined with $|\zeta(z) - E_{16}(z)| \le 30/1000$ (\code{euler_maclaurin_16_bound}), the total approximation error between $\zeta(z)$ and the degree-$7$ polynomial $Q_j(h) = \sum_{k=0}^7 \gamma_{j,k} h^k$ is at most $32/1000 = 0.032$ on every band $j$.
+
+Given any sub-box centered at $c_j + m$ of radius bound $r = r_S / S$, the Boolean checker \code{checkSubBox} recenters $Q_j(m + \delta) = \sum_{k=0}^7 b_k \delta^k$ in interval arithmetic (\code{recenterCoeff}) and checks the strict triangle-inequality condition
+\[
+  \mathrm{cNormLo}(b_0) - \sum_{k=1}^{7} \mathrm{cdiv}\!\bigl(\mathrm{cNormHi}(b_k)\cdot r_k,\, S\bigr) > 3{,}200{,}000 = 0.032\,S.
+\]
+Whenever \code{checkSubBox} returns \code{true}, \code{zeta_ne_zero_of_subBox} deduces $|Q_j(m+\delta)| > 0.032$, hence $\zeta(z) \neq 0$ throughout the sub-box.
+
+\begin{theorem}[Global Uniqueness on $\overline{B}(c_0, 3/2)$]
+\label{thm:disk_unique}
+By \code{zeta_ne_zero_half_box} and \code{zeta_unique_simple_zero_on_disk}, the simple zero $\rho_1$ of Theorem~\ref{thm:ball_zero} is the unique zero of $\zeta(s)$ in the closed Cauchy disk $\overline{B}(c_0, 3/2)$.
+\end{theorem}
+
+\begin{proof}
+Inside the right half-box $\mathcal{R}$, any point in the annulus $1/5 < |z - \rho_0| \le 2/5$ is immediately cleared by Proposition~\ref{prop:lin}: if $\zeta(z) = 0$, then $|a_0(z-\rho_0)| \le 3/25 = 0.12$, contradicting $|a_0|\,|z-\rho_0| > (79/100)(1/5) = 0.158$. For the remainder of $\mathcal{R}$:
+\begin{itemize}
+  \item Bands $j \in \{0, 1, 2, 4, 5\}$ are certified in one step each at $m = 0$, $r_S = 35{,}400{,}000$ (\code{cert_j0}, \code{cert_j1}, \code{cert_j2}, \code{cert_j4}, \code{cert_j5}, each proved \texttt{\small by decide}).
+  \item Band $j = 3$ ($[1/2, 1] \times [14, 14.5]$) is split into four quarters of side $1/4$ (radius bound $0.177 > \sqrt{2}/8$). Its bottom-left quarter $[1/2, 3/4] \times [14, 14.25]$ satisfies $|z - \rho_0| \le \sqrt{1/16 + 1/16} < 2/5$ and is therefore already covered by the annulus check. The remaining three quarters \textsf{BR} ($m = \tfrac{1}{8} - \tfrac{1}{8}i$), \textsf{TL} ($m = -\tfrac{1}{8} + \tfrac{1}{8}i$), and \textsf{TR} ($m = \tfrac{1}{8} + \tfrac{1}{8}i$) are discharged \texttt{\small by decide} at $r_S = 17{,}700{,}000$ (\code{cert_j3_BR}, \code{cert_j3_TL}, \code{cert_j3_TR}).
+\end{itemize}
+Combining \code{zeta_ne_zero_half_box} with $\zeta \neq 0$ on $\ReP \ge 1$, reflection symmetry (Lemma~\ref{lem:symm}), and uniqueness in $\overline{B}(\rho_0, 1/5)$ (Theorem~\ref{thm:ball_zero}) establishes $\zeta(z) \neq 0$ for all $z \in \overline{B}(c_0, 3/2) \setminus \{\rho_1\}$.
+\end{proof}
+
+\section{Exact Pole Extraction and Cauchy-Integral Convergence}
+\label{sec:cauchy}
+
+We now connect the analytic isolation of $\rho_1$ in $\overline{B}(c_0, 3/2)$ to the convergence $z_n \to \rho_1$.
+
+\begin{lemma}[Exact Finite-Difference Pole Identity; \code{altSum_inv_linear}, \code{altSum_inv_node}]
+\label{lem:pole_id}
+For every integer $n \ge 1$ and $t, w \in \C$ such that $k/n + t - w \neq 0$ for all $k \in \{1, \dots, n\}$,
+\begin{equation}
+\label{eq:pole_id}
+  \sum_{k=1}^{n} \frac{(-1)^{k-1}\binom{n-1}{k-1}}{\frac{k}{n} + t - w}
+  \;=\; \frac{n!}{n^n \displaystyle\prod_{k=1}^{n}\!\left(\frac{k}{n} + t - w\right)}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $m \ge 0$ and $x \in \C \setminus \{0,-1,\dots,-m\}$, Pascal's identity $\binom{m+1}{j} = \binom{m}{j} + \binom{m}{j-1}$ gives by induction on $m$ the classical partial-fraction identity (\code{altSum_inv_linear})
+\[
+  \sum_{j=0}^{m} \frac{(-1)^j \binom{m}{j}}{x + j} = \frac{m!}{\prod_{j=0}^{m} (x + j)}.
+\]
+Reindexing $k = j + 1$ with $m = n - 1$ and $x = n(t - w) + 1$, and factoring $n$ from each denominator via $k/n + t - w = (x + j)/n$, immediately gives~\eqref{eq:pole_id} (\code{altSum_inv_node}).
+\end{proof}
+
+\begin{theorem}[Convergence to $\rho_1$; \code{tendsto_z_of_unique_simple_zero}]
+\label{thm:conv}
+Let $\rho_1$ be the unique simple zero of $\zeta(s)$ in $\overline{B}(c_0, 3/2)$ from Theorem~\ref{thm:disk_unique}. Then $\lim_{n \to \infty} z_n = \rho_1$.
+\end{theorem}
+
+\begin{proof}
+Let $c = (\zeta'(\rho_1))^{-1} \neq 0$, and define $q(w) = \operatorname{dslope}(\zeta, \rho_1)(w)$ so that $\zeta(w) = (w - \rho_1)q(w)$ with $q$ holomorphic and nonvanishing on $\overline{B}(c_0, 3/2)$ (since $q(\rho_1) = \zeta'(\rho_1) \neq 0$ and $\zeta(w) \neq 0$ for $w \neq \rho_1$). Applying $\operatorname{dslope}$ a second time yields the holomorphic remainder
+\[
+  g(w) = -\frac{\operatorname{dslope}(q, \rho_1)(w)}{q(w)\,\zeta'(\rho_1)},
+\]
+which is differentiable at every point of $\overline{B}(c_0, 3/2)$ and satisfies the exact meromorphic splitting
+\begin{equation}
+\label{eq:split}
+  \frac{1}{\zeta(w)} = \frac{c}{w - \rho_1} + g(w) \qquad \forall\, w \in \overline{B}(c_0, 3/2) \setminus \{\rho_1\}.
+\end{equation}
+By compactness of the circle $C(c_0, 3/2)$, there exists $M_0 \ge 0$ such that $|g(w)| \le M_0$ for all $w \in C(c_0, 3/2)$.
+
+Let $n \ge 50$ and take any base shift $t \in \{s_0,\, s_0 + 1/n\}$, so that $\ImP(t) = 14$ and $\tfrac{1}{3} \le \ReP(t) \le \tfrac{1}{3} + \tfrac{1}{50}$. For every interpolation node $x_k = k/n + t$ ($1 \le k \le n$), we have $\ImP(x_k) = 14$ and $\ReP(x_k) \in [\tfrac{1}{3}, \tfrac{4}{3} + \tfrac{1}{50}]$, whence:
+\begin{enumerate}
+  \item $|x_k - c_0| = |\ReP(x_k) - 5/6| \le 0.52$, so every $x_k$ lies in the open disk $B(c_0, 3/2)$ and satisfies $|x_k - w| \ge \frac{3}{2} - 0.52 = 0.98$ for every $w \in C(c_0, 3/2)$;
+  \item $|\ReP(x_k - \rho_1)| \le 0.86$ and $|\ImP(x_k - \rho_1)| \le 0.24$ (since $\ReP(\rho_1) = 1/2$ and $\ImP(\rho_1) \in [14.035, 14.235]$), whence $|x_k - \rho_1| \le \sqrt{0.86^2 + 0.24^2} \approx 0.8929 \le 0.90$.
+\end{enumerate}
+In particular, the ratio of distances satisfies the uniform contraction bound
+\[
+  \frac{|x_k - \rho_1|}{|x_k - w|} \le \frac{0.90}{0.98} = \frac{45}{49} < \frac{19}{20} \qquad \forall\, k \in \{1,\dots,n\},\; w \in C(c_0, 3/2).
+\]
+
+Set $P_n(t) = n! / \bigl(n^n \prod_{k=1}^n (x_k - \rho_1)\bigr) \neq 0$. Applying~\eqref{eq:split} and Lemma~\ref{lem:pole_id} to the alternating sum $\operatorname{altSum}(n, t) = \sum_{k=1}^n (-1)^{k-1}\binom{n-1}{k-1}/\zeta(x_k)$ yields
+\[
+  \operatorname{altSum}(n, t) = c\,P_n(t) + \Lambda_g(n, t), \qquad
+  \Lambda_g(n, t) = \sum_{k=1}^{n} (-1)^{k-1}\binom{n-1}{k-1}\, g(x_k).
+\]
+Representing each $g(x_k)$ by Cauchy's integral formula on $C(c_0, 3/2)$, exchanging the finite sum with the contour integral (\code{circleIntegral_finset_sum}), and applying Lemma~\ref{lem:pole_id} a second time inside the integrand (with $w$ in place of $\rho_1$) yields
+\[
+  \Lambda_g(n, t) = \frac{1}{2\pi i} \oint_{C(c_0, 3/2)} g(w) \left(-\frac{n!}{n^n \prod_{k=1}^n (x_k - w)}\right) dw.
+\]
+Dividing by $c\,P_n(t)$, the prefactors $n!/n^n$ cancel identically:
+\[
+  \frac{\operatorname{altSum}(n, t)}{c\,P_n(t)} - 1
+  = \frac{\Lambda_g(n, t)}{c\,P_n(t)}
+  = \frac{1}{2\pi i\,c} \oint_{C(c_0, 3/2)} g(w) \left(-\prod_{k=1}^{n} \frac{x_k - \rho_1}{x_k - w}\right) dw.
+\]
+Estimating the circle integral by its arc length $2\pi \cdot \tfrac{3}{2}$ times the supremum of the integrand gives, for all $n \ge 50$ and both $t = s_0$ and $t = s_0 + 1/n$,
+\begin{equation}
+\label{eq:geom_err}
+  \left|\frac{\operatorname{altSum}(n, t)}{c\,P_n(t)} - 1\right|
+  \le \frac{3 M_0}{2 |c|} \left(\frac{19}{20}\right)^{\!n} \xrightarrow[n \to \infty]{} 0.
+\end{equation}
+Finally, observe that the products in $P_n(s_0)$ and $P_n(s_0 + 1/n)$ telescope cleanly:
+\[
+  \frac{P_n(s_0)}{P_n(s_0 + 1/n)}
+  = \frac{\prod_{k=1}^n \bigl((k+1)/n + s_0 - \rho_1\bigr)}{\prod_{k=1}^n \bigl(k/n + s_0 - \rho_1\bigr)}
+  = \frac{s_0 - \rho_1 + 1 + 1/n}{s_0 - \rho_1 + 1/n}
+  \xrightarrow[n \to \infty]{} \frac{s_0 - \rho_1 + 1}{s_0 - \rho_1}.
+\]
+Combining this with~\eqref{eq:geom_err} yields
+\[
+  \frac{A_n}{B_n} = \frac{P_n(s_0)}{P_n(s_0 + 1/n)} \cdot \frac{A_n / (c\,P_n(s_0))}{B_n / (c\,P_n(s_0 + 1/n))}
+  \xrightarrow[n \to \infty]{} \frac{s_0 - \rho_1 + 1}{s_0 - \rho_1},
+\]
+so $1 - A_n/B_n \to (\rho_1 - s_0)^{-1} \neq 0$, and therefore
+\[
+  z_n = \left(1 - \frac{A_n}{B_n}\right)^{-1} + \frac{1}{n} + s_0 \xrightarrow[n \to \infty]{} (\rho_1 - s_0) + 0 + s_0 = \rho_1. \qedhere
+\]
+\end{proof}
+
+Theorem~\ref{thm:main} (\code{OMA.solution}) follows in two lines by combining Theorem~\ref{thm:disk_unique} and Theorem~\ref{thm:conv}, yielding $\langle \rho_1,\; z_n \to \rho_1,\; \ReP(\rho_1) = 1/2 \rangle$.
+
+\section{Formal Verification, 80-Digit Numerical Audit, and Traceability}
+\label{sec:verification}
+
+\subsection{Lean~4 Kernel Verification and Hygiene Audit}
+
+The complete proof resides in \code{lean/mo-375886.lean} ($5{,}234$ lines, $291{,}806$ bytes) against the verbatim statement file \code{lean/OMAStatements/S_mo_375886.lean}, with cryptographic SHA-256 digests:
+\begin{center}
+\scriptsize
+\begin{tabular}{@{}l@{\;\;}l@{}}
+\texttt{lean/mo-375886.lean}: & \texttt{6b051700a5ee7de359d9e5517b6a2be3155f536c3e228355905f656b9b3681d7} \\
+\texttt{OMAStatements/S\_mo\_375886.lean}: & \texttt{ad54f5fe06ffdc63913b714957b6495cd49c79a78882b6d0fded91796edb06f7}
+\end{tabular}
+\end{center}
+It is built for Lean~4 (\code{v4.33.1})~\cite{demoura2021lean4} and Mathlib~\cite{mathlib2020}, containing $141$ lemmas and theorems, $113$ definitions/structures, and $353$ kernel-checked \code{decide} reductions. Static hygiene verification confirms strictly zero occurrences of \code{sorry}, \code{admit}, \code{axiom}, \code{native_decide}, \code{unsafe}, \code{implemented_by}, \code{extern}, or \code{partial}; every finite arithmetic certificate is reduced strictly inside the Lean kernel.
+
+\subsection{Independent 80-Digit Python Verification}
+
+To independently corroborate both the certified intermediate bounds and the rapid convergence of $z_n$, our repository includes a standalone standard-library-only Python verifier (\code{scripts/01_verify_independent.py}) implementing $80$-digit \code{Decimal} complex Euler--Maclaurin summation ($N=160$, $15$ Bernoulli corrections up to $B_{30}$). All numerical checks complete in $4.57\text{ s}$.
+
+Table~\ref{tab:bounds} compares the actual numerical quantities against the rigorous bounds proved inside Lean~4. Table~\ref{tab:conv} reports $A_n, B_n, z_n$ and the errors $|z_n - \rho_1|$ and $|\ReP(z_n) - \tfrac{1}{2}|$ for $n \in \{5, 10, 20, 30, 40\}$ against the $25$-digit Newton-refined zero
+\[
+  \rho_1 = 0.5 + 14.1347251417346937904572520\,i \qquad (|\zeta(\rho_1)| \approx 2.587 \times 10^{-78}).
+\]
+Notice that $|z_n - \rho_1|$ decays by roughly $13.2$ decimal digits per increment $\Delta n = 10$ (corresponding to an empirical contraction factor $\approx 0.048^n$, far sharper than our elementary formal bound $(19/20)^n$), because the nearest competing singularity of $1/\zeta(w)$ is the second nontrivial zero $\rho_2 \approx 0.5 + 21.022i$ at distance $\approx 7.0$ from $c_0$.
+
+\begin{table}[t]
+\centering
+\caption{Comparison of actual numerical quantities (computed in $80$-digit \code{Decimal} arithmetic) versus the formal bounds certified inside Lean~4 (\code{lean/mo-375886.lean}).}
+\label{tab:bounds}
+\footnotesize
+\begin{tabular}{@{}l@{\;\;}c@{\;\;}c@{\;\;}l@{}}
+\toprule
+Quantity & Actual Value & Lean Bound & Declaration \\
+\midrule
+$|\zeta(\rho_0)|$ at $\rho_0 = 0.5 + 14.135i$ & $0.00021801$ & $\le 0.01$ & \texttt{h2\_part1} \\
+$|\zeta(\rho_0) - E_{25}(\rho_0)|$ & $0.00005167$ & $\le 0.00681805$ & \texttt{euler\_maclaurin\_zeta} \\
+$\max_{\overline{B}(\rho_0, 2/5)} |\zeta(w) - a_0(w - \rho_0)|$ & $0.059368$ & $\le 0.12$ & \texttt{zeta\_linear\_approx\_on\_disk} \\
+$|\rho_1 - \rho_0|$ & $0.00027486$ & $\le 0.10$ & \texttt{exists\_unique\_simple\_zero\_in\_ball} \\
+$|\zeta(z) - E_{16}(z)|$ at $0.5 + 15.5i$ & $0.00032821$ & $\le 0.030$ & \texttt{euler\_maclaurin\_16\_bound} \\
+$\min_{\mathcal{R}\setminus B(\rho_0, 1/5)} |\zeta(z)|$ & $0.146442$ & $> 0$ ($8$ boxes) & \texttt{zeta\_ne\_zero\_half\_box} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Independent $80$-digit evaluation of $A_n, B_n, z_n$ for $n \in \{5, 10, 20, 30, 40\}$ from \code{scripts/01_verify_independent.py}, confirming geometric convergence $z_n \to \rho_1$ with $\ReP(\rho_1) = 1/2$.}
+\label{tab:conv}
+\small
+\begin{tabular}{@{}rccccc@{}}
+\toprule
+$n$ & $|A_n|$ & $|B_n|$ & $\ReP(z_n)$ & $\ImP(z_n)$ & $|z_n - \rho_1|$ \\
+\midrule
+$5$  & $5.2197\times 10^{0}$ & $6.9517\times 10^{-1}$ & $0.499999982985879$ & $14.134725598028689$ & $4.566\times 10^{-7}$ \\
+$10$ & $1.1740\times 10^{1}$ & $1.8714\times 10^{0}$  & $0.500000000000077$ & $14.134725141734667$ & $8.113\times 10^{-14}$ \\
+$20$ & $4.0608\times 10^{1}$ & $8.0993\times 10^{0}$  & $0.500000000000000$ & $14.134725141734694$ & $4.929\times 10^{-27}$ \\
+$30$ & $1.2034\times 10^{2}$ & $2.6008\times 10^{1}$  & $0.500000000000000$ & $14.134725141734694$ & $3.050\times 10^{-40}$ \\
+$40$ & $3.3536\times 10^{2}$ & $7.5460\times 10^{1}$  & $0.500000000000000$ & $14.134725141734694$ & $1.911\times 10^{-53}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Lean~4 Declaration Traceability Matrix}
+
+Table~\ref{tab:trace} maps every principal theorem, definition, and certificate in this paper to its exact identifier and starting line number in \code{lean/mo-375886.lean}.
+
+\begin{table}[t]
+\centering
+\caption{Declaration traceability between mathematical results and \code{lean/mo-375886.lean} (all in namespace \code{MO375886} except \code{OMA.solution}).}
+\label{tab:trace}
+\footnotesize
+\renewcommand{\arraystretch}{0.92}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Mathematical Component & Lean~4 Declaration & Line \\
+\midrule
+Cauchy disk center, approx.\ zero & \texttt{c0}, \texttt{rho0}, \texttt{a0} & 9--15 \\
+Order-$3$ Euler--Maclaurin sum $E_N(s)$ & \texttt{emZeta} & 18 \\
+Euler--Maclaurin bound (Theorem~\ref{thm:em}) & \texttt{euler\_maclaurin\_zeta} & 28 \\
+Prime log certificates ($p \le 23$) & \texttt{h2\_log\_primes} & 1075 \\
+Dirichlet term table ($1 \le n \le 25$) & \texttt{h2\_B\_all} & 1240 \\
+Degree-$8$ Taylor bounds & \texttt{h2\_Cterm\_bounds} & 1668 \\
+Value bound $|\zeta(\rho_0)| \le 1/100$ & \texttt{h2\_part1} & 1683 \\
+Disk linear approx.\ (Proposition~\ref{prop:lin}) & \texttt{zeta\_linear\_approx\_on\_disk} & 2184 \\
+Real \& complex intervals ($S = 10^8$) & \texttt{RInt}, \texttt{CInt} & 2248, 2649 \\
+Certified Taylor table \& box checker & \texttt{coeffsV\_eq}, \texttt{checkSubBox} & 3181, 3191 \\
+$N=16$ degree-$7$ Taylor bound on $\mathcal{R}$ & \texttt{emZeta16\_approx\_exactPoly7} & 3561 \\
+$N=16$ Euler--Maclaurin bound on $\mathcal{R}$ & \texttt{euler\_maclaurin\_16\_bound} & 4074 \\
+$8$ kernel-decided sub-box certs & \texttt{cert\_j0}--\texttt{cert\_j3\_TR} & 4149--4156 \\
+Half-box nonvanishing & \texttt{zeta\_ne\_zero\_half\_box} & 4173 \\
+Reflection symmetry (Lemma~\ref{lem:symm}) & \texttt{zeta\_zero\_symm} & 4287 \\
+Banach contraction zero (Theorem~\ref{thm:ball_zero}) & \texttt{exists\_unique\_simple\_zero\_in\_ball} & 4318 \\
+Global uniqueness (Theorem~\ref{thm:disk_unique}) & \texttt{zeta\_unique\_simple\_zero\_on\_disk} & 4497 \\
+Partial-fraction identity (Lemma~\ref{lem:pole_id}) & \texttt{altSum\_inv\_linear}, \texttt{altSum\_inv\_node} & 4548, 4635 \\
+Cauchy-integral limit (Theorem~\ref{thm:conv}) & \texttt{tendsto\_z\_of\_unique\_simple\_zero} & 4723 \\
+Main target theorem (Theorem~\ref{thm:main}) & \texttt{OMA.solution} & 5232 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Methodology Disclosure, Credits, and Prior-Art Audit}
+
+\paragraph{Transparent Methodology.}
+The Lean~4 formalization and interval-certificate generation were developed using AI-assisted automated theorem-proving and Python certificate-synthesis workflows, followed by strict formal verification inside the Lean~4.33.1 kernel and independent $80$-digit Python verification. Every mathematical deduction in this manuscript is backed directly by the kernel-checked proof term \code{OMA.solution} and reproducible via \code{Makefile} in the companion repository.
+
+\paragraph{Credits and Prior-Art Audit.}
+The original conjecture is due to Mats Granvik (MathOverflow Question~375886, posted November~7, 2020~\cite{mo375886}), and the formal Lean~4 statement \code{OMA.S_mo_375886.main} is credited to Sudharsan Rajendiran in \code{lefttosolve2/open-math-agents}. A primary-source audit executed on December~3, 2026 (\code{reports/prior_art_report.json}) across the MathOverflow StackExchange API, Left to Solve's upstream repository and live \code{/api/pending} queue, Zenodo, arXiv, and OpenAlex confirmed zero accepted proofs on MathOverflow, zero merged or competing pending proofs on Left to Solve, and no prior formally verified proof of this limit in Zenodo or arXiv.
+
+{\small
+\bibliographystyle{plain}
+\bibliography{refs}
+}
+
+\end{document}
