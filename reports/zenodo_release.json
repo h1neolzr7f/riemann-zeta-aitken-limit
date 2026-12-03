@@ -1,0 +1,56 @@
+{
+  "repo": "riemann-zeta-aitken-limit",
+  "zenodo_record_id": 24770165,
+  "doi": "10.5281/zenodo.24770165",
+  "doi_url": "https://doi.org/10.5281/zenodo.24770165",
+  "conceptdoi": "10.5281/zenodo.24770164",
+  "conceptdoi_url": "https://doi.org/10.5281/zenodo.24770164",
+  "record_html": "https://zenodo.org/record/24770165",
+  "publication_date": "2026-12-03",
+  "version": "1.0.0",
+  "title": "A Formally Verified Proof of Convergence for an Aitken-Type Finite-Difference Limit of the Reciprocal Riemann Zeta Function",
+  "creators": [
+    {
+      "name": "litangking",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0004-8721-354X"
+    },
+    {
+      "name": "bian, yv",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0002-6149-1264"
+    },
+    {
+      "name": "bei, hanhai",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0002-3372-995X"
+    },
+    {
+      "name": "freeman",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0004-0913-7297"
+    },
+    {
+      "name": "12gg",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0001-2046-7703"
+    },
+    {
+      "name": "SANG, YAN",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0001-8935-8572"
+    },
+    {
+      "name": "JKLORI",
+      "affiliation": "理塘学术俱乐部",
+      "orcid": "0009-0003-8860-3972"
+    }
+  ],
+  "files": [
+    "verification_report.json",
+    "review_harness_report.json",
+    "riemann-zeta-aitken-limit-v1.0.0.pdf",
+    "prior_art_report.json",
+    "mo-375886.lean"
+  ]
+}

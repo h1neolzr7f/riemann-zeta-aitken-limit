@@ -1,5 +1,6 @@
 # A Formally Verified Proof of Convergence for an Aitken-Type Finite-Difference Limit of the Reciprocal Riemann Zeta Function
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24770165.svg)](https://doi.org/10.5281/zenodo.24770165)
 [![License: CC BY 4.0 / MIT](https://img.shields.io/badge/License-CC%20BY%204.0%20%2F%20MIT-blue.svg)](LICENSE)
 [![Lean 4](https://img.shields.io/badge/Lean-v4.33.1-blueviolet.svg)](lean/lean-toolchain)
 [![Kernel Hygiene](https://img.shields.io/badge/Hygiene-Zero%20Sorry%20%2F%20No%20native__decide-brightgreen.svg)](reports/verification_report.json)

@@ -31,6 +31,7 @@ authors:
     orcid: "https://orcid.org/0009-0003-8860-3972"
 date-released: "2026-12-03"
 version: "1.0.0"
+doi: "10.5281/zenodo.24770165"
 license: "CC-BY-4.0"
 repository-code: "https://github.com/h1neolzr7f/riemann-zeta-aitken-limit"
 keywords:
