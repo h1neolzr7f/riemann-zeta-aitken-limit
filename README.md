@@ -1,14 +1,24 @@
 # A Formally Verified Proof of Convergence for an Aitken-Type Finite-Difference Limit of the Reciprocal Riemann Zeta Function
 
+[![Lean 4 Kernel CI](https://github.com/h1neolzr7f/riemann-zeta-aitken-limit/actions/workflows/lean-verify.yml/badge.svg)](https://github.com/h1neolzr7f/riemann-zeta-aitken-limit/actions/workflows/lean-verify.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24770165.svg)](https://doi.org/10.5281/zenodo.24770165)
 [![License: CC BY 4.0 / MIT](https://img.shields.io/badge/License-CC%20BY%204.0%20%2F%20MIT-blue.svg)](LICENSE)
 [![Lean 4](https://img.shields.io/badge/Lean-v4.33.1-blueviolet.svg)](lean/lean-toolchain)
-[![Kernel Hygiene](https://img.shields.io/badge/Hygiene-Zero%20Sorry%20%2F%20No%20native__decide-brightgreen.svg)](reports/verification_report.json)
 
 **Authors:** `litangking` ([ORCID 0009-0004-8721-354X](https://orcid.org/0009-0004-8721-354X), corresponding: `dinglitangking@gmail.com`), `yv bian` ([ORCID 0009-0002-6149-1264](https://orcid.org/0009-0002-6149-1264)), `hanhai bei` ([ORCID 0009-0002-3372-995X](https://orcid.org/0009-0002-3372-995X)), `freeman` ([ORCID 0009-0004-0913-7297](https://orcid.org/0009-0004-0913-7297)), `12gg` ([ORCID 0009-0001-2046-7703](https://orcid.org/0009-0001-2046-7703)), `YAN SANG` ([ORCID 0009-0001-8935-8572](https://orcid.org/0009-0001-8935-8572)), and `JKLORI` ([ORCID 0009-0003-8860-3972](https://orcid.org/0009-0003-8860-3972))  
 **Affiliation:** Litang Academic Club (理塘学术俱乐部)  
-**Preprint PDF:** [`paper/main.pdf`](paper/main.pdf)  
+**Preprint PDF:** [`paper/main.pdf`](paper/main.pdf)   · **Statement Audit:** [`DEVIATIONS.md`](DEVIATIONS.md)  
 **Problem Reference:** [MathOverflow Question 375886](https://mathoverflow.net/questions/375886) (posed by Mats Granvik, Nov 7, 2020; Lean 4 statement formalized by Sudharsan Rajendiran as `OMA.S_mo_375886.main`)
+
+## Formal Statement (Third-Party Frozen)
+
+From [`lean/OMAStatements/S_mo_375886.lean`](lean/OMAStatements/S_mo_375886.lean) (third-party frozen statement by `Sudharsan Rajendiran`; see [`DEVIATIONS.md`](DEVIATIONS.md)):
+
+```lean
+theorem main :
+    ∃ L : ℂ, Filter.Tendsto z Filter.atTop (nhds L) ∧ L.re = 1 / 2 := by
+  sorry
+```
 
 ## Main Result
 
@@ -30,8 +40,6 @@ $$\exists\, L \in \mathbb{C}, \quad \lim_{n \to \infty} z_n = L \quad \text{and}
 # 1. Run static Lean hygiene audit + 80-digit stdlib Python verification (z_5..z_40 -> rho_1)
 python3 scripts/01_verify_independent.py lean/mo-375886.lean reports/verification_report.json
 
-# 2. Run automated Claim-Evidence, Lean-Traceability, and Zenodo 100-point Readiness Audit
-python3 scripts/03_review_harness.py .
 
 # 3. Recompile paper/main.pdf from LaTeX source (requires tectonic)
 python3 scripts/04_build_paper.py paper/main.tex
@@ -46,6 +54,11 @@ lake build OMAStatements.S_mo_375886
 lake env lean mo-375886.lean
 ```
 
+## Scope & Methodology Disclosure
+
+- **Statement Fidelity**: Exact match to MathOverflow #375886 (convergence of z_n to a limit L with Re(L) = 1/2). Largest Lean 4 proof in the archive (5,234 lines).
+- **AI Assistance & Trust Boundary**: Open-access Zenodo preprint (not yet peer-reviewed by a traditional journal). Proof exploration, Lean 4 formalization, and manuscript drafting involved AI-assisted workflows under human curation; mathematical correctness rests solely on the Lean 4.33.1 kernel check against the frozen third-party statement (`OMA.S_mo_375886.main`) running publicly in [`.github/workflows/lean-verify.yml`](.github/workflows/lean-verify.yml) and the independent Python replay script. See [`DEVIATIONS.md`](DEVIATIONS.md).
+
 ## Repository Layout
 
 | Path | Description |
@@ -58,3 +71,5 @@ lake env lean mo-375886.lean
 | `scripts/04_build_paper.py` | Tectonic LaTeX build + log QA + PNG page previews |
 | `scripts/05_publish_zenodo.py` | Zenodo REST API deposition & DOI publisher |
 | `reports/` | Machine-stamped independent verification, prior-art, & review reports |
+| `DEVIATIONS.md` | Statement fidelity, scope, and methodology audit |
+| `.github/workflows/lean-verify.yml` | Public GitHub Actions Lean 4.33.1 kernel + Python CI |
